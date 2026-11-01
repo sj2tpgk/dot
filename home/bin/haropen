@@ -12,6 +12,10 @@ def nonDupeFilename(basename, files):
         file = f"{basename}_{j}"
     return file
 
+def b64decode_pad(s):
+    # note: in python 3.15, you can just use base64.b64decode(s, padded=True)
+    return base64.b64decode(s + "=" * (4 - len(s) % 4))
+
 parser = argparse.ArgumentParser()
 parser.add_argument("-f", "--format", type=str, default="{file}")
 parser.add_argument("-o", "--outdir", type=str, default="")
@@ -71,7 +75,7 @@ for i, e in enumerate(har["log"]["entries"]):
         if content.get("encoding") == "base64":
             print(f"{i}\tb64\t{outfile}")
             with open(outdir + os.sep + outfile, "wb") as f:
-                f.write(base64.b64decode(content["text"]))
+                f.write(b64decode_pad(content["text"]))
         else:
             print(f"{i}\ttext\t{outfile}")
             with open(outdir + os.sep + outfile, "w") as f:
