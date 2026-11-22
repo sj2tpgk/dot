@@ -23,8 +23,10 @@ im_diff(){
         \( -resize "${w}x$h" "$img1" \) \
         \( -resize "${w}x$h" "$img2" \) \
         "$out" 2>&1)
+    ae_int=${ae%% *}; ae_int=${ae_int%%.*}
 
     echo "w=$w, h=$h, ae(n,rate)=$ae"
+    [ "$ae_int" -eq 0 ]
 }
 
 im_sixel(){
@@ -41,6 +43,7 @@ im_tile(){
 
 cmds='ascii|diff|sixel|tile'
 cmd=${1:?Command not specified (expected one of: $cmds)}
+shift
 case "$cmd" in
     (ascii|diff|sixel|tile) "im_$cmd" "$@" ;;
     (*) echo "Unknown command: $cmd (expected one of: $cmds)" ;;

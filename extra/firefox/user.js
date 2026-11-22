@@ -32,6 +32,7 @@ user_pref("datareporting.usage.uploadEnabled", false);
 user_pref("devtools.chrome.enabled", true);
 user_pref("devtools.debugger.prompt-connection", false);
 user_pref("devtools.debugger.remote-enabled", true);
+user_pref("devtools.netmonitor.bodyLimit", 0);
 user_pref("devtools.netmonitor.responseBodyLimit", 0);
 user_pref("dom.event.clipboardevents.enabled", true); // false prevents pasting in Teams
 // user_pref("dom.event.contextmenu.enabled", false);

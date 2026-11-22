@@ -614,6 +614,8 @@ fu! MyHighlight_UI()
     hi Error     ctermfg=white ctermbg=red
     hi ErrorMsg  ctermfg=white ctermbg=red
 
+    " Diff
+    hi Added     ctermfg=cyan
     " Status and tabs
     hi StatusLine   ctermbg=white ctermfg=black cterm=bold
     hi StatusLineNC ctermbg=white ctermfg=black cterm=NONE
@@ -1808,14 +1810,14 @@ vim.cmd [[ " llama.vim (experimental) <<<
             \ 'endpoint_fim': g:env.llama . "/infill",
             \ 'endpoint_inst': g:env.llama . "/v1/chat/completions",
             \ 'model_fim': "fim",
-            \ 'model_inst': "agent",
+            \ 'model_inst': "fim",
             \ 'show_info': 0,
             \ 't_max_prompt_ms': 1000,
             \ 't_max_predict_ms': 1000,
             \ 'n_predict': 256,
             \ 'keymap_fim_trigger':     "",
-            \ 'keymap_fim_accept_full': "<C-R>",
-            \ 'keymap_fim_accept_line': "<C-A>",
+            \ 'keymap_fim_accept_full': "<C-A>",
+            \ 'keymap_fim_accept_line': "<C-R>",
             \ 'keymap_fim_accept_word': "<C-S>",
             \ 'keymap_inst_trigger':    "<C-A>",
             \ 'keymap_inst_rerun':      "<C-R>",
@@ -1825,6 +1827,7 @@ vim.cmd [[ " llama.vim (experimental) <<<
             \ }
         packadd llama.vim
         nunmap <space>lld
+        nnore <silent> <c-a> :exe "LlamaToggle" \| ec "FIM " . (len(split(execute("au llama"), "\n"))>=2 ? "Enabled" : "Disabled")<cr>
     endif
 ]] -- >>>
 

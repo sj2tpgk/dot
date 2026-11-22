@@ -2,17 +2,16 @@
 # shellcheck disable=SC2016
 set -e -o pipefail; shopt -s inherit_errexit
 
-# TODO compaction
-# TODO ensure request size does not exceed context size
+# TODO compaction / ensure request size does not exceed context size
 # TODO show cumulative stat (time, tokens)
 # TODO model name fish complete
 # TODO verbose mode (curl log, set -x)
-# TODO new/private defaults should be inverted maybe
 # TODO unify image_url code path (mandatory size check)
 # TODO extend hist on each req/res/tool?
 # TODO better bubblewrap args
 # TODO save config? (chat -u ... -r --save will save to config.json and future call (in that directory?) uses the same config)
 # TODO switch_model tool?
+# TODO exptilde is not needed?
 
 # Notes:
 # - avoid including arbitrarily large strings in command parameter (use pipe instead)
@@ -316,7 +315,8 @@ tool_bash(){
 
     [[ "$timeout" =~ ^[0-9]*$ ]] || timeout="$TOOL_DEFAULT_TIMEOUT"
     t1=$(date +%s.%N)
-    if timeout "$timeout" bash -c "$command" 2>&1; then s=$?; else s=$?; fi
+    # if timeout "$timeout" bash -c "$command" 2>&1; then s=$?; else s=$?; fi # this does not kill sub processes
+    if cmd="$command" timeout "$timeout" bash -c 'trap "kill \$(jobs -p) >/dev/null 2>&1" INT TERM EXIT; eval "$cmd" 2>&1'; then s=$?; else s=$?; fi # this still does not kill everything e.g. when cmd='bash -c "python -m http.server &"'
     t2=$(date +%s.%N)
     echo
     if [[ "$s" -eq 124 ]]; then echo "$AGENT_PREFIX Reached timeout (${timeout}s)"; else echo "$AGENT_PREFIX Exit status $s, took $(awk -v t1="$t1" -v t2="$t2" 'BEGIN{print int(1000*(t2-t1))}') ms"; fi
@@ -384,12 +384,10 @@ call_tool(){
     echo -e "\e[0m"
 }
 
-# Usage: bwrap_recurse CMD [ARGS ...]
-bwrap_recurse(){
+# Usage: exec_bwrap CMD [ARGS ...]
+exec_bwrap(){
     if command -v bwrap >/dev/null; then
-        bwrap --ro-bind / / --dev-bind /dev /dev --bind "${TMPDIR:-/tmp}" "${TMPDIR:-/tmp}" --bind "$PWD" "$PWD" --bind "$DATADIR" "$DATADIR" --setenv BWRAP 1 "$@"
-    else
-        "$@" # TODO no recursion needed here
+        exec bwrap --ro-bind / / --dev-bind /dev /dev --bind "${TMPDIR:-/tmp}" "${TMPDIR:-/tmp}" --bind "$PWD" "$PWD" --bind "$DATADIR" "$DATADIR" --setenv BWRAP 1 "$@"
     fi
 }
 
@@ -400,7 +398,7 @@ main(){
     parse_opts "$@"
     [[ "$flag_h" ]] && { show_help; exit 0; }
     mkdir -p "$DATADIR"
-    [[ "$flag_a" && ! "$BWRAP" ]] && { bwrap_recurse "$0" "$@"; exit; }
+    [[ "$flag_a" && ! "$BWRAP" ]] && exec_bwrap "$0" "$@"
     init
     if [[ "$flag_l" ]]; then
         show_models

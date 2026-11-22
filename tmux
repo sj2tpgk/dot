@@ -227,6 +227,7 @@ set-hook -g session-closed 'run TMUX_cleanup'
 # Seems "setenv -g" does not affect variables within .tmux.conf (but do affect in child proc)
 EDITOR="$TMUX_ROOT/bin/v"
 VISUAL="$TMUX_ROOT/bin/v"
+GIT_PAGER=
 
 # Set shell ( if $TMUX_SHELL is set, use that shell )
 if "if [ -n '#{TMUX_SHELL}' ]; then [ fish = '#{TMUX_SHELL}' ]; else command -v fish >/dev/null; fi" \

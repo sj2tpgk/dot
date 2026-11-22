@@ -3,6 +3,6 @@ Respond concisely. Use lists instead of tables. When coding, prefer shorter synt
 When using git, always ask me for confirmation before committing, and do NOT run push command.
 
 On each git commit message, add following note about AI use:
-Assisted-by: pi,llama.cpp,<MODEL NAME>
+Assisted-by: <MODEL NAME>,llama.cpp,pi
 
 Use the model_real_name tool to get <MODEL NAME>; do not guess it from the pi model id.

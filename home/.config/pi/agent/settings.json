@@ -13,6 +13,6 @@
   "defaultThinkingLevel": "medium",
   "tuiMode": "regular",
   "cacheWarming": "off",
-  "showHardwareCursor": true,
-  "httpIdleTimeoutMs": 0
+  "httpIdleTimeoutMs": 0,
+  "showHardwareCursor": false
 }
