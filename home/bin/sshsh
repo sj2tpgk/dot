@@ -6,11 +6,11 @@ error(){ echo "sshsh: $*"; exit 1; }
 # TODO read env var from file (also merge sudo)
 
 MAX_SCRIPT_SIZE=10000
-MAX_ENV_VAR_SIZE=256
-MAX_ENV_VAL_SIZE=1024
+MAX_ENV_VAR_NAME=256
+MAX_STRING_LENGTH=16384
 
 help(){
-    echo 'Usage: sshsh [OPTIONS ...] DEST SCRIPT'
+    echo 'Usage: sshsh [OPTIONS ...] DEST SCRIPT [ARGS ...]'
     echo 'Run script file on remote host using ssh'
     echo
     echo 'Options:'
@@ -35,8 +35,8 @@ addenv(){ # addenv VAR=VAL
     set -- "$1" "${1%%=*}" "${1#*=}"
     [ "$2=$3" = "$1" ] || error "-e requires var=val"
     echo "$2" | grep -qE '^[a-zA-Z_][a-zA-Z0-9_]*$' || error "\"$2\" is not a valid var name"
-    checklen "$MAX_ENV_VAR_SIZE" "$2" || error "var \"$2\" is too long (max $MAX_ENV_VAR_SIZE)"
-    checklen "$MAX_ENV_VAL_SIZE" "$3" || error "value for var \"$2\" is too long (max $MAX_ENV_VAL_SIZE)"
+    checklen "$MAX_ENV_VAR_NAME" "$2" || error "var \"$2\" is too long (max $MAX_ENV_VAR_NAME)"
+    checklen "$MAX_STRING_LENGTH" "$3" || error "value for var \"$2\" is too long (max $MAX_STRING_LENGTH)"
     envscript="$envscript \"$2=\$(echo $(echo "$3" | base64 -w0) | base64 -d)\""
 #    envscript="$envscript
 #export $2
@@ -48,12 +48,19 @@ filescript=
 addfile(){ # addfile FILE
     [ -e "$1" ] || error "-f requires file"
     basename "$1" | grep -qE '^[-0-9a-zA-Z_. ]+$' || error "bad file name"
-    [ "$(wc -c < "$1")" -le "$MAX_ENV_VAL_SIZE" ] || error "file too large: $1"
+    [ "$(wc -c < "$1")" -le "$MAX_STRING_LENGTH" ] || error "file too large: $1"
     filescript="$filescript
 f=\$(echo $(basename "$1" | base64 -w0) | base64 -d)
 [ -e \"\$f\" ] && { echo \"duplicate file: \$f\"; exit 1; }
 echo $(base64 -w0 "$1") | base64 -d > \"\$f\"
 "
+}
+
+argscript=
+addarg(){ # addarg ARG
+    [ "$1" ] || error "addarg requires arg"
+    [ "${#1}" -le "$MAX_STRING_LENGTH" ] || error "arg too long: $1"
+    argscript="$argscript \"\$(echo $(echo "$1" | base64 -w0) | base64 -d)\""
 }
 
 sudoscript=
@@ -71,10 +78,12 @@ while [ $# -ge 1 ]; do
         (*)
             if   [ -z "$arg_d" ]; then arg_d="$1"; shift
             elif [ -z "$arg_s" ]; then arg_s="$1"; shift
-            else error "unknown option: $1"; fi
+            else break; fi
             ;;
     esac
 done
+
+for i in "$@"; do addarg "$i"; done
 
 [ "$arg_d" ] || { help; error "destination required"; }
 [ -f "$arg_s" ] || error "script \"$arg_s\" does not exist"
@@ -88,7 +97,7 @@ cd "$tmpd"
 echo '"$(base64 -w0 "$arg_s")"' | base64 -d > __sshsh
 '"$filescript"'
 chmod +x __sshsh
-'"$sudoscript"' '"$envscript"' ./__sshsh'
+'"$sudoscript"' '"$envscript"' ./__sshsh '"$argscript"
 
 set -- ssh
 [ "$flag_P" ] && set -- "$@" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR

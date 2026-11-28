@@ -5,7 +5,7 @@
       "api": "openai-completions",
       "apiKey": "ollama",
       "models": [
-        { "id": "agent", "reasoning": true, "contextWindow": 98304 },
+        { "id": "agent", "reasoning": true, "contextWindow": 98304, "compat": { "thinkingFormat": "qwen-chat-template" }, "thinkingLevelMap": { "minimal": null, "low": null, "high": null, "xhigh": null } },
         { "id": "agent-small", "reasoning": true, "contextWindow": 65536 },
         { "id": "moe", "reasoning": true, "contextWindow": 65536 }
       ]

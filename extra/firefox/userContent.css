@@ -96,6 +96,11 @@
   .footer-parent { display: none }
 }
 
+@-moz-document domain("www.reddit.com") {
+    #left-sidebar-container, create-post-entry-point-wrapper, shreddit-subreddit-header-buttons, reddit-header-large, [class="@container"], #right-sidebar-container, [slot="post-media-container"], rpl-action-bar > div { display: none !important }
+    shreddit-app { padding-top: 0 !important }
+}
+
 @-moz-document domain("google.com") {
   /* .AUiS2, .ULSxyf  */
   /* { display: none !important }  */

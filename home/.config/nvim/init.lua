@@ -112,6 +112,7 @@ do -- Plugins <<<
     -- plug "junegunn/vim-easy-align"
     -- plug "mg979/vim-visual-multi"
     plug "windwp/nvim-autopairs"
+    plug "lsvmello/elastictabstops.nvim" -- variable tab size per column in tsv (just enough to fit the largest entry for each column. better that setting ts to a large number)
 
     -- Misc
     -- plug "stevearc/profile.nvim"

@@ -28,6 +28,7 @@ function fish_prompt
     set -l prompt_status (__fish_print_pipestatus " [" "]" "|" "" "" $pipestatus)
     echo -ens "\e[33;1m" (prompt_pwd) (fish_vcs_prompt) $prompt_status "\e[0m> "
 end
+pi
 '
 
 mkdir -p ~/.local/share/pi/agent/sessions ~/.local/share/pi/agent/extensions
