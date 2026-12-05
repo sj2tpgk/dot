@@ -73,10 +73,12 @@ openbox_menu:
       item label="light":
         action name="Execute" command='sh -c "exec footclient \$(colorscheme myb foot) -o font=Unifont\\ JPMod<COLON>style=bold<COLON>pixelsize=16,Unifont\\ Upper<COLON>pixelsize=16 -o line-height=18px -e sh -c MY_DARK=0\\ exec\\ /bin/sh" -':
       item label="small dark":
-        action name="Execute" command='sh -c "exec foot -o font=Dina<COLON>style=Regular<COLON>size=9,mplusgothic<COLON>style=Regular<COLON>size=9 -o line-height=14px -e sh" -':
+        action name="Execute" command='sh -c "exec foot                          -o font=Dina<COLON>style=Regular<COLON>size=9,mplusgothic<COLON>style=Regular<COLON>size=9 -o line-height=14px -e sh" -':
       item label="small light":
         action name="Execute" command='sh -c "exec foot \$(colorscheme myb foot) -o font=Dina<COLON>style=Regular<COLON>size=9,mplusgothic<COLON>style=Bold<COLON>size=9 -o line-height=14px -e sh -c MY_DARK=0\\ exec\\ /bin/sh" -':
-      item label="big":
+      item label="big dark":
+        action name="Execute" command='sh -c "exec foot                          -o font=Droid\\ Sans\\ Mono\\ Dotted<COLON>size=24 -o line-height=40px -e sh -c MY_DARK=0\\ exec\\ /bin/fish" -':
+      item label="big light":
         action name="Execute" command='sh -c "exec foot \$(colorscheme myb foot) -o font=Droid\\ Sans\\ Mono\\ Dotted<COLON>size=24 -o line-height=40px -e sh -c MY_DARK=0\\ exec\\ /bin/fish" -':
         # footclient somehow cannot apply droid font??
       item label="uzura":
