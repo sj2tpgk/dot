@@ -1,0 +1,19 @@
+Allowing capchas while blocking other js using uBlock Origin
+
+uBO has 3 types of filters, from highest to lowest precedence: Dynamic URL, Dynamic, Static
+
+achieve our goal by:
+- disable js globally using Dynamic filtering
+  - activate advanced user mode
+  - open toolbar panel and make the second column for js red
+- allow capchas using Dynamic URL filtering
+  - open logger
+  - click capcha js requests (inline or separate), "URL rule", whitelist them
+
+Note Dynamic URL filtering only matches urls by prefix
+- so we cannot enable capcha on all url with a single rule (because e.g. anubis is served from the website's domain)
+
+I thought "Disable JavaScript (in uBO setting)" + Dynamic URL filtering would work,
+but it seems "Disable Javascript" is not a Dynamic filtering (cannot be overriden by Dynamic URL filtering)
+
+It seems you cannot do this in uBlock Origin Lite

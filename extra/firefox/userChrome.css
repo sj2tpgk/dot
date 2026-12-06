@@ -117,6 +117,7 @@ menupopup {
     & > [id=context-savepage]::before   { content: "P"; color: blue; }
     & > [id=context-viewsource]::before { content: "V"; color: orange; }
     & > [id=context-inspect]::before    { content: "Q"; color: red; }
+    & > [id=context-use-mini-window] { display: none; }
 }
 
 

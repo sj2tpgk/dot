@@ -200,6 +200,8 @@
   #mainbar { width: min(100%, 728px) !important }
   body { padding: 0 0 70px !important }
   #content { border-left-width: 0 !important; border: none !important }
+  .native-comment-ad { display: none !important } /* https://meta.stackexchange.com/questions/420470/unusual-vertical-text-in-some-comment-threads */
+  .js-zone-container.zone-container-main { display: none !important }
 }
 
 @-moz-document domain("geeksforgeeks.org") {
