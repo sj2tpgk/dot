@@ -1,0 +1,10 @@
+[Unit]
+Description=Firefox profile and cache on RAM (sync)
+
+[Service]
+# Use separate service for syncing because the main service has RemainAfterExit so the timer does not start counting
+Type=simple
+ExecStart=/bin/sh %h/.mozilla/firefox_ram.sh %i
+
+[Install]
+WantedBy=default.target

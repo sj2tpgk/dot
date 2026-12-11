@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # shellcheck disable=SC2016
 set -e -o pipefail; shopt -s inherit_errexit
 
@@ -71,6 +71,7 @@ default_s="Respond concisely. Use lists instead of tables. Do not use bold or it
 default_u=localhost:11434
 
 flag_a=; flag_h=; flag_l=; flag_n=; flag_p=
+# flag_j=;
 opt_m=; opt_r=; opt_s=$default_s; opt_u=$default_u
 opt_curlopts=
 opts_i=()
@@ -83,8 +84,9 @@ show_help(){
     echo "  -a, --agent            Agent mode (& bubblewrap)"
     echo "      --curlopts <opts>  Curl options (space-splitted)"
     echo "  -h, --help             Help"
-    echo "  -l, --list             List models"
     echo "  -i, --image <image>    Image file (can be added multiple times)"
+    # echo "  -j, --jsonpath         JSON file location of the history"
+    echo "  -l, --list             List models"
     echo "  -m, --model <model>    Model (default: not set)"
     echo "  -n, --new              New chat"
     echo "  -p, --private          Don't save history"
@@ -100,6 +102,7 @@ parse_opts(){
             (-[!-][!-]*)    _1=${1#?} ; shift ; set -- "-${_1%"${_1#?}"}" "-${_1#?}" "$@" ;;
             (-a|--agent)    flag_a=1  ; shift ;;
             (-h|--help)     flag_h=1  ; shift ;;
+            # (-j|--jsonpath) flag_j=1  ; shift ;;
             (-l|--list)     flag_l=1  ; shift ;;
             (-n|--new)      flag_n=1  ; shift ;;
             (-p|--private)  flag_p=1  ; shift ;;
@@ -211,7 +214,8 @@ call_llm(){
 
 # Usage: parse_sse SSEFILE
 parse_sse_message(){
-    local jq_parse_sse='[inputs|if(startswith("data: {"))then(.[6:])else(empty)end|fromjson] | reduce (.[].choices[0].delta) as $x ({reasoning_content:"",content:"",tool_calls:[]}; (if($x.role)then(.role=$x.role)else . end|if($x.reasoning_content)then(.reasoning_content+=$x.reasoning_content)else . end|if($x.content)then(.content+=$x.content)else . end|if($x.tool_calls)then(.tool_calls+=$x.tool_calls)else . end))|(.tool_calls|=(group_by(.index)|map((.[0]|{index,id,type})+([.[].function]|{function:{name:([.[].name]|join("")),arguments:([.[].arguments]|join(""))}})))) | if(.tool_calls|length==0)then(del(.tool_calls))else . end | {role:"assistant",content:(.reasoning_content+.content)}+(if(.tool_calls)then{tool_calls}else{}end)'
+    local jq_parse_sse='[inputs|if(startswith("data: {"))then(.[6:])else(empty)end|fromjson] | reduce (.[].choices[0].delta) as $x ({reasoning_content:"",content:"",tool_calls:[]}; (if($x.role)then(.role=$x.role)else . end|if($x.reasoning_content)then(.reasoning_content+=$x.reasoning_content)else . end|if($x.content)then(.content+=$x.content)else . end|if($x.tool_calls)then(.tool_calls+=$x.tool_calls)else . end))|(.tool_calls|=(group_by(.index)|map((.[0]|{index,id,type})+([.[].function]|{function:{name:([.[].name]|join("")),arguments:([.[].arguments]|join(""))}})))) | if(.tool_calls|length==0)then(del(.tool_calls))else . end | {role:"assistant",content}+(if(.reasoning_content)then{reasoning_content}else{}end)+(if(.tool_calls)then{tool_calls}else{}end)'
+    # Note: reasoning_content in /v1/chat/completions request is non standard but supported in llama.cpp: see "Reasoning support" in https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#post-v1chatcompletions-openai-compatible-chat-completions-api
     jq -Rcr "$jq_parse_sse" "$1"
 }
 
@@ -400,6 +404,7 @@ main(){
     mkdir -p "$DATADIR"
     [[ "$flag_a" && ! "$BWRAP" ]] && exec_bwrap "$0" "$@"
     init
+    # [[ "$flag_j" ]] && { echo "$HistoryFile"; exit 0; }
     if [[ "$flag_l" ]]; then
         show_models
     else

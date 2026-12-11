@@ -1,6 +1,6 @@
 Allowing capchas while blocking other js using uBlock Origin
 
-uBO has 3 types of filters, from highest to lowest precedence: Dynamic URL, Dynamic, Static
+uBO has 3 types of filters, in increasing priority: Static, Dynamic, Dynamic URL
 
 achieve our goal by:
 - disable js globally using Dynamic filtering

@@ -1,9 +1,10 @@
 [Unit]
-Description=Timer for Firefox profile and cache on RAM
+Description=Timer for Firefox profile and cache on RAM (sync)
 
 [Timer]
 OnActiveSec=1s
 OnUnitInactiveSec=20min
+OnCalendar=*-*-* 0,12:00:00
 # need system restart to apply timer?
 
 [Install]

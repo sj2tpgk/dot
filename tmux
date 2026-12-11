@@ -178,6 +178,7 @@ fi
 [ -d "/data/data/com.termux/files/home/bin/" ]; and set -x PATH $PATH:/data/data/com.termux/files/home/bin/
 set fish_color_autosuggestion magenta
 set fish_color_command cyan
+bind ctrl-c __fish_cancel_commandline 2>/dev/null
 #| function fish_greeting; end
 #| function mkcd; mkdir -p $argv[1]; and cd $argv[1]; end
 #| function ssh; SHELL=/bin/sh command ssh $argv; end # avoid TMUX_fish error when using ssh -J (not proper fix)
