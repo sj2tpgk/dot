@@ -85,7 +85,7 @@ complete -c q     -xa '(__fish_complete_subcommand)'
 complete -c l     -xa '(__fish_complete_subcommand)'
 
 # Pager and Man ( -x (--export) is necessary )
-set -xg GIT_PAGER ""
+# set -xg GIT_PAGER "" # turns out using pager is better most times
 if has w3m
     if has w3
         set -xg PAGER w3
